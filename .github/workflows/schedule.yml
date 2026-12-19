@@ -1,0 +1,77 @@
+# New Era Trading - Quran Shorts Bot
+# Runs 3 times a day. GitHub uses UTC time:
+#   14:15 UTC = 8:15 AM CST
+#   18:30 UTC = 12:30 PM CST
+#   01:15 UTC = 7:15 PM CST (previous day)
+# Note: in summer (CDT) these become 9:15 AM, 1:30 PM and 8:15 PM Houston time.
+# GitHub can start scheduled runs a few minutes late - that is normal.
+
+name: Quran Shorts Bot
+
+on:
+  schedule:
+    - cron: "15 14 * * *"
+    - cron: "30 18 * * *"
+    - cron: "15 1 * * *"
+  workflow_dispatch:        # adds a "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write           # needed to save posted_log.json back to the repo
+
+concurrency:
+  group: quran-shorts-bot
+  cancel-in-progress: false
+
+jobs:
+  make-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install FFmpeg and Arabic text shaping libraries
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg libraqm0 libfribidi0 libharfbuzz0b
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Make and upload the Short
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python upload_bot.py
+
+      - name: Save posted_log.json back to the repo
+        if: success()
+        run: |
+          git config user.name "quran-shorts-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add posted_log.json
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+          else
+            git commit -m "Bot: update posted_log.json"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push
+          fi
+
+      - name: Keep a copy of the video (3 days) for checking
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-${{ github.run_number }}
+          path: output/*.mp4
+          retention-days: 3
+          if-no-files-found: ignore
