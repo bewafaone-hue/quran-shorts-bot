@@ -1,0 +1,37 @@
+{
+  "reciter": "random",
+  "surah": "random",
+  "ayah_start": null,
+  "ayah_end": null,
+  "max_duration_seconds": 58,
+  "max_ayahs_per_video": 4,
+  "background_themes": [
+    "rain on window night",
+    "night sky stars",
+    "clouds sky",
+    "calm ocean waves",
+    "foggy forest",
+    "misty mountains"
+  ],
+  "overlay_darkness": 0.55,
+  "watermark_text": "New Era Trading",
+  "upload_enabled": true,
+  "title": "Peaceful Quran Recitation | Daily Reminder #shorts #quran",
+  "description": "Listen to this peaceful Quran recitation and take a moment to reflect. Subscribe for daily Quranic reminders and recitations to bring peace to your day.",
+  "hashtags": [
+    "#shorts",
+    "#quran",
+    "#quranrecitation",
+    "#islam",
+    "#quranverses",
+    "#allah",
+    "#muslim",
+    "#islamicreminder",
+    "#dailyreminder",
+    "#tilawah",
+    "#qurantranslation",
+    "#holyquran"
+  ],
+  "privacy_status": "public",
+  "category_id": "22"
+}
