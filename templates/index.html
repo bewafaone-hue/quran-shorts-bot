@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quran Shorts Dashboard | New Era Trading</title>
+<style>
+  :root {
+    --bg: #0e1116; --panel: #161b22; --line: #2a313c; --text: #e8e6e1;
+    --muted: #9aa3ad; --gold: #d9b76e; --green: #3fa37a; --red: #d9655b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 18px 28px;
+           border-bottom: 1px solid var(--line); background: #0b0d11; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+  header h1 span { color: var(--gold); }
+  /* ===== WATERMARK (dashboard): change the text in the <div class="brand"> below ===== */
+  .brand { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold);
+           border: 1px solid var(--gold); padding: 5px 10px; border-radius: 4px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px; display: grid;
+         grid-template-columns: 1fr 380px; gap: 24px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px; margin-bottom: 24px; }
+  .card h2 { margin: 0 0 4px; font-size: 16px; }
+  .card p.hint { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+  select, input, textarea { width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--line);
+         background: #0d1117; color: var(--text); font-size: 14px; font-family: inherit; }
+  textarea { min-height: 70px; resize: vertical; }
+  .row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  button { padding: 11px 18px; border-radius: 6px; border: 0; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .primary { background: var(--gold); color: #111; }
+  .secondary { background: #232a35; color: var(--text); border: 1px solid var(--line); }
+  .go { background: var(--green); color: #fff; }
+  button:disabled { opacity: .5; cursor: wait; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  .msg { margin-top: 14px; font-size: 13px; min-height: 18px; }
+  .msg.ok { color: var(--green); } .msg.err { color: var(--red); }
+  pre { background: #0b0d11; border: 1px solid var(--line); border-radius: 6px; padding: 12px; font-size: 12px;
+        max-height: 260px; overflow: auto; white-space: pre-wrap; color: #b8c0c8; }
+  video { width: 100%; border-radius: 8px; background: #000; aspect-ratio: 9/16; }
+  .stat { font-size: 30px; color: var(--gold); font-weight: 700; }
+  ul.recent { list-style: none; padding: 0; margin: 10px 0 0; font-size: 13px; }
+  ul.recent li { padding: 6px 0; border-bottom: 1px solid var(--line); color: var(--muted); }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 10px; }
+  .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #232a35; color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quran Shorts <span>Dashboard</span></h1>
+  <div class="brand">New Era Trading</div>
+</header>
+
+<main>
+  <div>
+    <div class="card">
+      <h2>1. Reciter</h2>
+      <p class="hint">The bot reads this before making each video.</p>
+      <label for="reciter">Quran reciter</label>
+      <select id="reciter"></select>
+    </div>
+
+    <div class="card">
+      <h2>2. Verses</h2>
+      <p class="hint">Leave on Random for the daily schedule. Verses that were already posted are always skipped.</p>
+      <div class="row">
+        <div><label for="surah">Surah</label><select id="surah"></select></div>
+        <div><label for="ayahStart">From ayah</label><input id="ayahStart" type="number" min="1" placeholder="Random"></div>
+        <div><label for="ayahEnd">To ayah</label><input id="ayahEnd" type="number" min="1" placeholder="Same"></div>
+      </div>
+      <label for="maxDur">Max video length (seconds)</label>
+      <input id="maxDur" type="number" min="15" max="170">
+
+      <details>
+        <summary>More settings (look, title, hashtags)</summary>
+        <div class="row2">
+          <div><label for="watermark">Watermark text on video (blank = none)</label><input id="watermark"></div>
+          <div><label for="darkness">Background darkness (0.0 – 0.9)</label><input id="darkness" type="number" step="0.05" min="0" max="0.9"></div>
+        </div>
+        <label for="themes">Background themes (one per line, searched on Pexels)</label>
+        <textarea id="themes"></textarea>
+        <label for="title">YouTube title</label>
+        <input id="title">
+        <label for="description">Description</label>
+        <textarea id="description"></textarea>
+        <label for="hashtags">Hashtags (space separated)</label>
+        <input id="hashtags">
+        <div class="row2">
+          <div><label for="privacy">Privacy</label>
+            <select id="privacy"><option>public</option><option>unlisted</option><option>private</option></select></div>
+          <div><label for="uploadEnabled">Uploading</label>
+            <select id="uploadEnabled"><option value="true">On</option><option value="false">Paused (bot makes no uploads)</option></select></div>
+        </div>
+      </details>
+
+      <div class="actions">
+        <button class="primary" id="saveBtn">Save settings</button>
+        <button class="secondary" id="testBtn">Make test video (no upload)</button>
+        {% if github %}<button class="go" id="runBtn">Post one now (GitHub)</button>{% endif %}
+      </div>
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Test video log</h2>
+      <pre id="log">No test run yet.</pre>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>Preview</h2>
+      <p class="hint">Your latest test video appears here.</p>
+      <video id="preview" controls playsinline></video>
+    </div>
+    <div class="card">
+      <h2>Status</h2>
+      <div class="stat" id="postedCount">–</div>
+      <div class="hint">ayahs posted so far</div>
+      <p class="hint" style="margin-top:10px">Settings source: <span class="pill" id="source">–</span>
+        {% if github %}<br>Repo: <span class="pill">{{ repo }}</span>{% endif %}</p>
+      <ul class="recent" id="recent"></ul>
+    </div>
+  </div>
+</main>
+
+<footer>New Era Trading &middot; Quran Shorts Bot</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let surahs = [];
+
+function showMsg(text, ok = true) { const m = $("msg"); m.textContent = text; m.className = "msg " + (ok ? "ok" : "err"); }
+
+async function load() {
+  const opt = await (await fetch("/api/options")).json();
+  surahs = opt.surahs;
+  $("reciter").innerHTML = opt.reciters.map(r => `<option value="${r.key}">${r.name}</option>`).join("");
+  $("surah").innerHTML = `<option value="random">Random</option>` +
+    surahs.map(s => `<option value="${s.number}">${s.number}. ${s.name} (${s.ayahs} ayahs)</option>`).join("");
+
+  const d = await (await fetch("/api/config")).json();
+  const c = d.config;
+  $("reciter").value = c.reciter || "random";
+  $("surah").value = (c.surah === null || c.surah === "random") ? "random" : String(c.surah);
+  $("ayahStart").value = c.ayah_start || "";
+  $("ayahEnd").value = c.ayah_end || "";
+  $("maxDur").value = c.max_duration_seconds;
+  $("watermark").value = c.watermark_text || "";
+  $("darkness").value = c.overlay_darkness;
+  $("themes").value = (c.background_themes || []).join("\n");
+  $("title").value = c.title;
+  $("description").value = c.description;
+  $("hashtags").value = (c.hashtags || []).join(" ");
+  $("privacy").value = c.privacy_status;
+  $("uploadEnabled").value = String(c.upload_enabled !== false);
+  $("postedCount").textContent = d.posted_count;
+  $("source").textContent = d.source;
+  $("recent").innerHTML = d.recent.map(p => {
+    const name = surahs[p.surah - 1] ? surahs[p.surah - 1].name : p.surah;
+    return `<li>${name} ${p.surah}:${p.ayah} — ${(p.date || "").slice(0, 10)}</li>`;
+  }).join("");
+  toggleAyahFields();
+}
+
+function toggleAyahFields() {
+  const random = $("surah").value === "random";
+  $("ayahStart").disabled = random; $("ayahEnd").disabled = random;
+  if (random) { $("ayahStart").value = ""; $("ayahEnd").value = ""; }
+  else { const s = surahs[+$("surah").value - 1]; $("ayahStart").max = s.ayahs; $("ayahEnd").max = s.ayahs; }
+}
+$("surah").addEventListener("change", toggleAyahFields);
+
+function formData() {
+  return {
+    reciter: $("reciter").value,
+    surah: $("surah").value,
+    ayah_start: $("ayahStart").value ? +$("ayahStart").value : null,
+    ayah_end: $("ayahEnd").value ? +$("ayahEnd").value : null,
+    max_duration_seconds: +$("maxDur").value || 58,
+    watermark_text: $("watermark").value,
+    overlay_darkness: +$("darkness").value,
+    background_themes: $("themes").value.split("\n").map(s => s.trim()).filter(Boolean),
+    title: $("title").value,
+    description: $("description").value,
+    hashtags: $("hashtags").value.split(/\s+/).filter(Boolean),
+    privacy_status: $("privacy").value,
+    upload_enabled: $("uploadEnabled").value === "true",
+  };
+}
+
+$("saveBtn").onclick = async () => {
+  $("saveBtn").disabled = true;
+  try {
+    const r = await (await fetch("/api/config", { method: "POST", headers: { "Content-Type": "application/json" },
+                                                  body: JSON.stringify(formData()) })).json();
+    showMsg(r.message, r.ok);
+    load();
+  } catch (e) { showMsg("Save failed: " + e, false); }
+  $("saveBtn").disabled = false;
+};
+
+$("testBtn").onclick = async () => {
+  const r = await (await fetch("/api/test", { method: "POST", headers: { "Content-Type": "application/json" },
+                                              body: JSON.stringify(formData()) })).json();
+  showMsg(r.message, r.ok);
+  if (r.ok) { $("testBtn").disabled = true; poll(); }
+};
+
+async function poll() {
+  const s = await (await fetch("/api/test/status")).json();
+  $("log").textContent = s.log || "Starting...";
+  $("log").scrollTop = $("log").scrollHeight;
+  if (s.running) { setTimeout(poll, 1500); return; }
+  $("testBtn").disabled = false;
+  if (s.video) { $("preview").src = "/output/" + encodeURIComponent(s.video) + "?t=" + Date.now(); showMsg("Test video ready."); }
+  else showMsg("Test failed - read the log below.", false);
+}
+
+const runBtn = $("runBtn");
+if (runBtn) runBtn.onclick = async () => {
+  if (!confirm("This makes and UPLOADS a real video to YouTube now. Continue?")) return;
+  runBtn.disabled = true;
+  const r = await (await fetch("/api/run-github", { method: "POST" })).json();
+  showMsg(r.message, r.ok);
+  runBtn.disabled = false;
+};
+
+load();
+</script>
+</body>
+</html>
