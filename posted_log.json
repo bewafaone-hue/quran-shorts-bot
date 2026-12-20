@@ -67,11 +67,19 @@
       "video_id": "ixoEdrwBSOk",
       "date": "2026-12-20T20:38:59Z",
       "famous": true
+    },
+    {
+      "surah": 11,
+      "ayah": 17,
+      "reciter": "muhammad_al_luhaidan",
+      "video_id": "AMewoaayvUg",
+      "date": "2026-12-20T21:50:45Z"
     }
   ],
   "backgrounds": [
     "pb213763",
-    "pb217194"
+    "pb217194",
+    "pb148076"
   ],
   "famous_used": [
     [
