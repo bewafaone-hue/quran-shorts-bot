@@ -27,9 +27,57 @@
       "reciter": "saad_al_ghamdi",
       "video_id": "CUFN-YllLsY",
       "date": "2026-12-20T19:14:11Z"
+    },
+    {
+      "surah": 25,
+      "ayah": 63,
+      "reciter": "yasser_al_dosari",
+      "video_id": "ixoEdrwBSOk",
+      "date": "2026-12-20T20:38:59Z",
+      "famous": true
+    },
+    {
+      "surah": 25,
+      "ayah": 64,
+      "reciter": "yasser_al_dosari",
+      "video_id": "ixoEdrwBSOk",
+      "date": "2026-12-20T20:38:59Z",
+      "famous": true
+    },
+    {
+      "surah": 25,
+      "ayah": 65,
+      "reciter": "yasser_al_dosari",
+      "video_id": "ixoEdrwBSOk",
+      "date": "2026-12-20T20:38:59Z",
+      "famous": true
+    },
+    {
+      "surah": 25,
+      "ayah": 66,
+      "reciter": "yasser_al_dosari",
+      "video_id": "ixoEdrwBSOk",
+      "date": "2026-12-20T20:38:59Z",
+      "famous": true
+    },
+    {
+      "surah": 25,
+      "ayah": 67,
+      "reciter": "yasser_al_dosari",
+      "video_id": "ixoEdrwBSOk",
+      "date": "2026-12-20T20:38:59Z",
+      "famous": true
     }
   ],
   "backgrounds": [
-    "pb213763"
+    "pb213763",
+    "pb217194"
+  ],
+  "famous_used": [
+    [
+      25,
+      63,
+      "yasser_al_dosari"
+    ]
   ]
 }
