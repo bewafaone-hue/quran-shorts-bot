@@ -61,17 +61,25 @@ HTTP_HEADERS = {"User-Agent": "QuranShortsBot/1.0"}
 # ---------------------------------------------------------------------------
 RECITERS = {
     "yasser_al_dosari": {"name": "Yasser Al-Dosari", "ummah_id": 9,
-                         "everyayah": "Yasser_Ad-Dussary_128kbps"},
+                         "everyayah": "Yasser_Ad-Dussary_128kbps",
+                    "mp3quran": (92, "https://cdn.mp3quran.net/audio/yasser-dosari/r1/")},
     "abdul_rahman_al_sudais": {"name": "Abdul Rahman Al-Sudais", "ummah_id": 2, "qurancom_id": 3,
-                               "everyayah": "Abdurrahmaan_As-Sudais_192kbps"},
+                               "everyayah": "Abdurrahmaan_As-Sudais_192kbps",
+                    "mp3quran": (54, "https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/")},
     "saad_al_ghamdi": {"name": "Saad Al-Ghamdi", "ummah_id": 6,
-                       "everyayah": "Ghamadi_40kbps"},
+                       "everyayah": "Ghamadi_40kbps",
+                    "mp3quran": (30, "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/")},
     "maher_al_muaiqly": {"name": "Maher Al-Muaiqly", "ummah_id": 5,
-                         "everyayah": "MaherAlMuaiqly128kbps"},
+                         "everyayah": "MaherAlMuaiqly128kbps",
+                    "mp3quran": (102, "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/")},
     "mishary_alafasy": {"name": "Mishary Alafasy", "ummah_id": 1, "qurancom_id": 7,
-                        "everyayah": "Alafasy_128kbps"},
+                        "everyayah": "Alafasy_128kbps",
+                    "mp3quran": (123, "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/")},
+    "muhammad_al_luhaidan": {"name": "Muhammad Al-Luhaidan", "ummah_id": None, "everyayah": None,
+                             "mp3quran": (107, "https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/")},
     "abdul_basit": {"name": "Abdul Basit Abdul Samad", "ummah_id": 3, "qurancom_id": 2,
-                    "everyayah": "Abdul_Basit_Murattal_192kbps"},
+                    "everyayah": "Abdul_Basit_Murattal_192kbps",
+                    "mp3quran": (51, "https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r1/")},
 }
 
 # Number of ayahs in each surah (1..114). Total = 6236.
@@ -105,34 +113,50 @@ SURAH_NAMES = ["Al-Fatihah", "Al-Baqarah", "Ali 'Imran", "An-Nisa", "Al-Ma'idah"
 
 assert len(AYAH_COUNTS) == 114 and sum(AYAH_COUNTS) == 6236
 
-# Well-known passages, each with a reciter famous for it.
+# Well-known passages, each with a reciter known for that recitation
+# (chosen from what is most shared online for each reciter).
 # Used once a day (the evening run). They repeat only after the whole list was used.
 FAMOUS = [
-    (1, 1, 7, "mishary_alafasy"),          # Al-Fatihah
-    (2, 255, 255, "mishary_alafasy"),      # Ayat al-Kursi
-    (2, 285, 286, "saad_al_ghamdi"),       # End of Al-Baqarah
-    (55, 1, 13, "abdul_basit"),            # Ar-Rahman opening
-    (112, 1, 4, "mishary_alafasy"),        # Al-Ikhlas
-    (113, 1, 5, "mishary_alafasy"),        # Al-Falaq
-    (114, 1, 6, "mishary_alafasy"),        # An-Nas
-    (67, 1, 5, "maher_al_muaiqly"),        # Al-Mulk opening
-    (18, 1, 5, "abdul_rahman_al_sudais"),  # Al-Kahf opening
-    (36, 1, 9, "yasser_al_dosari"),        # Ya-Sin opening
-    (59, 22, 24, "mishary_alafasy"),       # Names of Allah
-    (3, 190, 194, "maher_al_muaiqly"),     # Signs for people of understanding
-    (39, 53, 54, "yasser_al_dosari"),      # Do not despair of Allah's mercy
-    (94, 1, 8, "mishary_alafasy"),         # Ash-Sharh
-    (93, 1, 11, "yasser_al_dosari"),       # Ad-Duhaa
-    (20, 25, 28, "mishary_alafasy"),       # Rabbi ishrah li sadri
-    (13, 28, 29, "abdul_rahman_al_sudais"),# Hearts find rest
-    (65, 2, 3, "mishary_alafasy"),         # Whoever fears Allah
-    (97, 1, 5, "abdul_rahman_al_sudais"),  # Al-Qadr
-    (103, 1, 3, "abdul_basit"),            # Al-Asr
-    (108, 1, 3, "abdul_basit"),            # Al-Kawthar
-    (21, 87, 88, "yasser_al_dosari"),      # Dua of Yunus
-    (2, 186, 186, "saad_al_ghamdi"),       # I am near
-    (25, 63, 67, "yasser_al_dosari"),      # Servants of the Most Merciful
-    (50, 16, 19, "maher_al_muaiqly"),      # Closer than the jugular vein
+    # Muhammad Al-Luhaidan
+    (43, 68, 73, "muhammad_al_luhaidan"),    # Az-Zukhruf - "Enter Paradise"
+    (40, 38, 40, "muhammad_al_luhaidan"),    # Ghafir - "this worldly life is only enjoyment"
+    (33, 23, 24, "muhammad_al_luhaidan"),    # Al-Ahzab - "among the believers are men..."
+    (33, 66, 68, "muhammad_al_luhaidan"),    # Al-Ahzab - "the day their faces are turned over in the Fire"
+    (69, 19, 24, "muhammad_al_luhaidan"),    # Al-Haqqah - "here, read my record"
+    (75, 26, 30, "muhammad_al_luhaidan"),    # Al-Qiyamah - "when the soul reaches the collarbones"
+    (32, 15, 17, "muhammad_al_luhaidan"),    # As-Sajdah
+    (19, 93, 95, "muhammad_al_luhaidan"),    # Maryam
+    (73, 1, 5, "muhammad_al_luhaidan"),      # Al-Muzzammil
+    # Yasser Al-Dosari
+    (25, 63, 67, "yasser_al_dosari"),        # Al-Furqan - servants of the Most Merciful
+    (39, 73, 75, "yasser_al_dosari"),        # Az-Zumar - "those who feared their Lord will be driven to Paradise"
+    (39, 53, 54, "yasser_al_dosari"),        # Az-Zumar - do not despair of Allah's mercy
+    (1, 1, 7, "yasser_al_dosari"),           # Al-Fatihah
+    (93, 1, 11, "yasser_al_dosari"),         # Ad-Duhaa
+    (21, 87, 88, "yasser_al_dosari"),        # Dua of Yunus
+    # Maher Al-Muaiqly
+    (1, 1, 7, "maher_al_muaiqly"),           # Al-Fatihah
+    (94, 1, 8, "maher_al_muaiqly"),          # Ash-Sharh
+    (67, 1, 5, "maher_al_muaiqly"),          # Al-Mulk opening
+    (3, 190, 194, "maher_al_muaiqly"),       # Ali 'Imran - signs for people of understanding
+    (59, 21, 24, "maher_al_muaiqly"),        # Al-Hashr - names of Allah
+    # Mishary Alafasy
+    (55, 1, 13, "mishary_alafasy"),          # Ar-Rahman opening
+    (2, 255, 255, "mishary_alafasy"),        # Ayat al-Kursi
+    (18, 1, 5, "mishary_alafasy"),           # Al-Kahf opening
+    (112, 1, 4, "mishary_alafasy"),          # Al-Ikhlas
+    (113, 1, 5, "mishary_alafasy"),          # Al-Falaq
+    (114, 1, 6, "mishary_alafasy"),          # An-Nas
+    # Abdul Basit Abdul Samad
+    (1, 1, 7, "abdul_basit"),                # Al-Fatihah
+    (55, 1, 13, "abdul_basit"),              # Ar-Rahman opening
+    (97, 1, 5, "abdul_basit"),               # Al-Qadr
+    # Abdul Rahman Al-Sudais
+    (1, 1, 7, "abdul_rahman_al_sudais"),     # Al-Fatihah
+    (13, 28, 29, "abdul_rahman_al_sudais"),  # Ar-Ra'd - hearts find rest
+    # Saad Al-Ghamdi
+    (2, 285, 286, "saad_al_ghamdi"),         # End of Al-Baqarah
+    (36, 1, 9, "saad_al_ghamdi"),            # Ya-Sin opening
 ]
 
 DEFAULT_CONFIG = {
@@ -311,7 +335,7 @@ def audio_url(reciter_key, surah, ayah):
     global _UMMAH_DOWN
     rec = RECITERS[reciter_key]
     try:
-        if _UMMAH_DOWN:
+        if _UMMAH_DOWN or not rec.get("ummah_id"):
             raise RuntimeError("skipped")
         data = http_get(f"https://ummahapi.com/api/quran/audio/{surah}/{ayah}").json()
         for _, v in _walk(data):
@@ -360,6 +384,28 @@ def choose_reciter(cfg, override=None):
     return key
 
 
+_MP3Q_TIMING = {}
+
+
+def mp3quran_cut(reciter_key, surah, ayah, path):
+    """Cut one ayah out of mp3quran's full-surah recording using their verse timings."""
+    read_id, folder = RECITERS[reciter_key]["mp3quran"]
+    key = (read_id, surah)
+    if key not in _MP3Q_TIMING:
+        _MP3Q_TIMING[key] = http_get("https://mp3quran.net/api/v3/ayat_timing",
+                                     params={"surah": surah, "read": read_id}).json()
+    t = next(x for x in _MP3Q_TIMING[key] if int(x["ayah"]) == ayah)
+    start, end = t["start_time"] / 1000.0, t["end_time"] / 1000.0
+    if end - start < 0.3:
+        raise RuntimeError("timing too short")
+    url = f"{folder}{surah:03d}.mp3"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{start:.3f}", "-i", url,
+                    "-t", f"{end - start + 0.15:.3f}", "-af", "afade=t=out:st=%.3f:d=0.15" % (end - start),
+                    "-c:a", "libmp3lame", "-b:a", "160k", str(path)], check=True, timeout=180)
+    if Path(path).stat().st_size < 1000:
+        raise RuntimeError("cut failed")
+
+
 def grab_ayah(reciter_key, surah, ayah, workdir):
     """Download one ayah's audio. Uses quran.com (exact word timings) when the reciter has it."""
     p = Path(workdir) / f"{reciter_key}_{surah:03d}{ayah:03d}.mp3"
@@ -376,8 +422,16 @@ def grab_ayah(reciter_key, surah, ayah, workdir):
             item.pop("qc_words", None)
             if p.exists():
                 p.unlink()
+    rec = RECITERS[reciter_key]
+    if not p.exists() and rec.get("everyayah"):
+        try:
+            download(audio_url(reciter_key, surah, ayah), p)
+        except Exception as e:
+            if not rec.get("mp3quran"):
+                raise
+            log(f"Verse audio failed ({e}); cutting it from mp3quran instead.")
     if not p.exists():
-        download(audio_url(reciter_key, surah, ayah), p)
+        mp3quran_cut(reciter_key, surah, ayah, p)
     item["duration"] = ffprobe_duration(p)
     return item
 
@@ -385,7 +439,7 @@ def grab_ayah(reciter_key, surah, ayah, workdir):
 def pick_famous(cfg, plog, workdir):
     """Pick the next famous passage that was not used in the current cycle."""
     used = {tuple(x) for x in plog.get("famous_used", [])}
-    choices = [f for f in FAMOUS if (f[0], f[1]) not in used]
+    choices = [f for f in FAMOUS if (f[0], f[1], f[3]) not in used]
     if not choices:
         log("All famous passages used once - starting a new cycle.")
         plog["famous_used"] = []
@@ -977,7 +1031,7 @@ def main():
             plog["posted"].append({"surah": i["surah"], "ayah": i["ayah"], "reciter": reciter_key,
                                    "video_id": vid, "date": today, **({"famous": True} if famous else {})})
         if famous:
-            plog["famous_used"].append([items[0]["surah"], items[0]["ayah"]])
+            plog["famous_used"].append([items[0]["surah"], items[0]["ayah"], reciter_key])
         if bg_info:
             plog["backgrounds"].append(bg_info["id"])
         save_posted_log(plog)

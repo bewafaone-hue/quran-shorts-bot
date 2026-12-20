@@ -154,15 +154,17 @@ on your PC, or on GitHub through GitHub's API.
   They are defined in `STYLES` near the middle of `upload_bot.py` — colours are easy to change there.
 - **Word highlight** (`highlight_words`): the word being recited lights up.
   Exact timing (from quran.com) for Mishary Alafasy, Abdul Basit and Al-Sudais; estimated for the others.
-- **Famous recitation** (`famous_daily`): the evening run (after 5 PM Houston time) posts a well-known passage
-  (Al-Fatihah, Ayat al-Kursi, Ar-Rahman, Al-Mulk …) by a reciter known for it. The list is `FAMOUS` in `upload_bot.py`.
+- **Famous recitation** (`famous_daily`): the evening run (after 5 PM Houston time) posts one of 33 well-known
+  recitations — e.g. Muhammad Al-Luhaidan (Az-Zukhruf 68-73, Al-Haqqah, Al-Ahzab), Yasser Al-Dosari (Al-Furqan 63-67,
+  Az-Zumar 73-75), Maher Al-Muaiqly (Al-Fatihah, Ash-Sharh), Mishary (Ar-Rahman). The list is `FAMOUS` in `upload_bot.py`.
+  Al-Luhaidan's audio is cut verse-by-verse from mp3quran.net full-surah recordings using their verse timings.
 - **Watermark** (`watermark_text`): empty = no watermark.
 
 ## Settings in `config.json`
 
 | Setting | Meaning |
 |---|---|
-| `reciter` | `random`, `yasser_al_dosari`, `abdul_rahman_al_sudais`, `saad_al_ghamdi`, `maher_al_muaiqly`, `mishary_alafasy`, `abdul_basit` |
+| `reciter` | `random`, `muhammad_al_luhaidan`, `yasser_al_dosari`, `abdul_rahman_al_sudais`, `saad_al_ghamdi`, `maher_al_muaiqly`, `mishary_alafasy`, `abdul_basit` |
 | `surah` | `random` or a number 1–114 |
 | `ayah_start` / `ayah_end` | a fixed range (only used once — after it's posted, the bot goes back to random in that surah) |
 | `caption_style` | `random`, `classic`, `karaoke`, `card`, `minimal`, `emerald` |
