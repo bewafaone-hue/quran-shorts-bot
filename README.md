@@ -148,6 +148,25 @@ on your PC, or on GitHub through GitHub's API.
 
 ---
 
+## Posting a Short manually (any time, from PC or phone)
+
+1. Go to **github.com/bewafaone-hue/quran-shorts-bot** → **Actions** tab.
+2. On the left click **Post a Short now**.
+3. Click the grey **Run workflow** button (top right). A form opens:
+   - **What to post:** `normal` (verses) or `famous` (next famous recitation from the list).
+   - **Reciter:** `from-settings` uses config.json; or pick one (`random`, `muhammad_al_luhaidan`, …). Ignored for `famous`.
+   - **Surah / From ayah / To ayah:** leave empty for random. Example: Surah `36`, From `1`, To `5`.
+   - **Caption style:** `from-settings`, `random`, `classic`, `karaoke`, `card`, `minimal`, `emerald`.
+4. Click the green **Run workflow**. It takes about 2–4 minutes.
+5. Click the new run to watch it. A green check = posted. The YouTube link is in the log line `Uploaded! https://youtube.com/shorts/...`.
+   The video file is also under **Artifacts** for 3 days.
+
+Already-posted verses are always skipped. If you ask for a range that was already posted, the bot picks random verses from that surah instead.
+Avoid running it at the same minute as a scheduled post (8:15 AM, 12:30 PM, 7:15 PM) — it simply waits its turn if you do.
+
+**From your PC instead (not recommended):** `5_post_now_from_this_pc.bat` also uploads, but it updates only the
+posted_log.json on your PC, so GitHub's list of posted verses won't know about it.
+
 ## Captions, highlighting and the famous recitation
 
 - **Caption styles** (`caption_style`): `classic`, `karaoke`, `card`, `minimal`, `emerald`, or `random`.
