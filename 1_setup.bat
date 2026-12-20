@@ -1,8 +1,8 @@
 @echo off
-title New Era Trading - Quran Shorts Bot - Setup
+title Quran Shorts Bot - Setup
 cd /d "%~dp0"
 echo ==========================================================
-echo   New Era Trading - Quran Shorts Bot - One-time setup
+echo   Quran Shorts Bot - One-time setup
 echo ==========================================================
 echo.
 

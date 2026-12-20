@@ -1,5 +1,5 @@
 @echo off
-title New Era Trading - Make a test Short (no upload)
+title Make a test Short (no upload)
 cd /d "%~dp0"
 if not exist venv ( echo Run 1_setup.bat first. & pause & exit /b 1 )
 call venv\Scripts\activate.bat

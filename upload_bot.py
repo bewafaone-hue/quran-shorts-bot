@@ -1,6 +1,6 @@
 """
-New Era Trading - Quran Shorts Bot
-==================================
+Quran Shorts Bot
+================
 Makes one vertical (1080x1920) Quran YouTube Short and uploads it.
 
 How it works (simple version):
@@ -53,7 +53,7 @@ FONTS_DIR = BASE_DIR / "fonts"
 
 W, H = 1080, 1920          # Shorts size (9:16)
 FPS = 30
-HTTP_HEADERS = {"User-Agent": "NewEraTrading-QuranShortsBot/1.0"}
+HTTP_HEADERS = {"User-Agent": "QuranShortsBot/1.0"}
 
 # ---------------------------------------------------------------------------
 # Reciters. "ummah_id" = id in UmmahAPI, "everyayah" = backup folder name on
@@ -62,15 +62,15 @@ HTTP_HEADERS = {"User-Agent": "NewEraTrading-QuranShortsBot/1.0"}
 RECITERS = {
     "yasser_al_dosari": {"name": "Yasser Al-Dosari", "ummah_id": 9,
                          "everyayah": "Yasser_Ad-Dussary_128kbps"},
-    "abdul_rahman_al_sudais": {"name": "Abdul Rahman Al-Sudais", "ummah_id": 2,
+    "abdul_rahman_al_sudais": {"name": "Abdul Rahman Al-Sudais", "ummah_id": 2, "qurancom_id": 3,
                                "everyayah": "Abdurrahmaan_As-Sudais_192kbps"},
     "saad_al_ghamdi": {"name": "Saad Al-Ghamdi", "ummah_id": 6,
                        "everyayah": "Ghamadi_40kbps"},
     "maher_al_muaiqly": {"name": "Maher Al-Muaiqly", "ummah_id": 5,
                          "everyayah": "MaherAlMuaiqly128kbps"},
-    "mishary_alafasy": {"name": "Mishary Alafasy", "ummah_id": 1,
+    "mishary_alafasy": {"name": "Mishary Alafasy", "ummah_id": 1, "qurancom_id": 7,
                         "everyayah": "Alafasy_128kbps"},
-    "abdul_basit": {"name": "Abdul Basit Abdul Samad", "ummah_id": 3,
+    "abdul_basit": {"name": "Abdul Basit Abdul Samad", "ummah_id": 3, "qurancom_id": 2,
                     "everyayah": "Abdul_Basit_Murattal_192kbps"},
 }
 
@@ -105,6 +105,36 @@ SURAH_NAMES = ["Al-Fatihah", "Al-Baqarah", "Ali 'Imran", "An-Nisa", "Al-Ma'idah"
 
 assert len(AYAH_COUNTS) == 114 and sum(AYAH_COUNTS) == 6236
 
+# Well-known passages, each with a reciter famous for it.
+# Used once a day (the evening run). They repeat only after the whole list was used.
+FAMOUS = [
+    (1, 1, 7, "mishary_alafasy"),          # Al-Fatihah
+    (2, 255, 255, "mishary_alafasy"),      # Ayat al-Kursi
+    (2, 285, 286, "saad_al_ghamdi"),       # End of Al-Baqarah
+    (55, 1, 13, "abdul_basit"),            # Ar-Rahman opening
+    (112, 1, 4, "mishary_alafasy"),        # Al-Ikhlas
+    (113, 1, 5, "mishary_alafasy"),        # Al-Falaq
+    (114, 1, 6, "mishary_alafasy"),        # An-Nas
+    (67, 1, 5, "maher_al_muaiqly"),        # Al-Mulk opening
+    (18, 1, 5, "abdul_rahman_al_sudais"),  # Al-Kahf opening
+    (36, 1, 9, "yasser_al_dosari"),        # Ya-Sin opening
+    (59, 22, 24, "mishary_alafasy"),       # Names of Allah
+    (3, 190, 194, "maher_al_muaiqly"),     # Signs for people of understanding
+    (39, 53, 54, "yasser_al_dosari"),      # Do not despair of Allah's mercy
+    (94, 1, 8, "mishary_alafasy"),         # Ash-Sharh
+    (93, 1, 11, "yasser_al_dosari"),       # Ad-Duhaa
+    (20, 25, 28, "mishary_alafasy"),       # Rabbi ishrah li sadri
+    (13, 28, 29, "abdul_rahman_al_sudais"),# Hearts find rest
+    (65, 2, 3, "mishary_alafasy"),         # Whoever fears Allah
+    (97, 1, 5, "abdul_rahman_al_sudais"),  # Al-Qadr
+    (103, 1, 3, "abdul_basit"),            # Al-Asr
+    (108, 1, 3, "abdul_basit"),            # Al-Kawthar
+    (21, 87, 88, "yasser_al_dosari"),      # Dua of Yunus
+    (2, 186, 186, "saad_al_ghamdi"),       # I am near
+    (25, 63, 67, "yasser_al_dosari"),      # Servants of the Most Merciful
+    (50, 16, 19, "maher_al_muaiqly"),      # Closer than the jugular vein
+]
+
 DEFAULT_CONFIG = {
     "reciter": "random",
     "surah": "random",
@@ -115,7 +145,13 @@ DEFAULT_CONFIG = {
     "background_themes": ["rain on window night", "night sky stars", "clouds sky",
                           "calm ocean waves", "foggy forest", "misty mountains"],
     "overlay_darkness": 0.55,
-    "watermark_text": "New Era Trading",
+    "watermark_text": "",
+    "caption_style": "random",
+    "highlight_words": True,
+    "famous_daily": True,
+    "famous_from_hour": 17,
+    "famous_max_duration_seconds": 120,
+    "famous_title": "{surah} | {reciter} | Beautiful Quran Recitation #shorts #quran",
     "upload_enabled": True,
     "title": "Peaceful Quran Recitation | Daily Reminder #shorts #quran",
     "description": ("Listen to this peaceful Quran recitation and take a moment to reflect. "
@@ -202,6 +238,7 @@ def ffprobe_duration(path):
 # ---------------------------------------------------------------------------
 ARABIC_RE = re.compile(r"[\u0600-\u06FF]")
 HARAKAT_RE = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]")
+PAUSE_RE = re.compile(r"[\u06D6-\u06DC]")   # small Quranic pause signs
 
 
 def _walk(obj):
@@ -291,6 +328,26 @@ def audio_url(reciter_key, surah, ayah):
     return f"https://everyayah.com/data/{rec['everyayah']}/{surah:03d}{ayah:03d}.mp3"
 
 
+def fetch_qurancom(surah, ayah, recitation_id):
+    """quran.com: per-word Arabic text, audio link and exact word timings."""
+    r = http_get(f"https://api.quran.com/api/v4/verses/by_key/{surah}:{ayah}",
+                 params={"words": "true", "audio": recitation_id, "word_fields": "text_uthmani"}).json()
+    v = r["verse"]
+    words = [w["text_uthmani"] for w in v["words"] if w.get("char_type_name", "word") == "word"]
+    audio = v["audio"]
+    url = audio["url"]
+    if url.startswith("//"):
+        url = "https:" + url
+    elif not url.startswith("http"):
+        url = "https://verses.quran.com/" + url.lstrip("/")
+    segs = []
+    for seg in audio.get("segments") or []:
+        if len(seg) >= 3:
+            pos, start, end = seg[-3], seg[-2], seg[-1]
+            segs.append((int(pos), start / 1000.0, end / 1000.0))
+    return words, url, segs
+
+
 # ---------------------------------------------------------------------------
 # Choosing verses
 # ---------------------------------------------------------------------------
@@ -303,6 +360,48 @@ def choose_reciter(cfg, override=None):
     return key
 
 
+def grab_ayah(reciter_key, surah, ayah, workdir):
+    """Download one ayah's audio. Uses quran.com (exact word timings) when the reciter has it."""
+    p = Path(workdir) / f"{reciter_key}_{surah:03d}{ayah:03d}.mp3"
+    item = {"surah": surah, "ayah": ayah, "audio": str(p)}
+    qid = RECITERS[reciter_key].get("qurancom_id")
+    if qid:
+        try:
+            words, url, segs = fetch_qurancom(surah, ayah, qid)
+            if not p.exists():
+                download(url, p)
+            item.update(qc_words=words, segments=segs)
+        except Exception as e:
+            log(f"quran.com audio failed for {surah}:{ayah} ({e}); using the normal source.")
+            item.pop("qc_words", None)
+            if p.exists():
+                p.unlink()
+    if not p.exists():
+        download(audio_url(reciter_key, surah, ayah), p)
+    item["duration"] = ffprobe_duration(p)
+    return item
+
+
+def pick_famous(cfg, plog, workdir):
+    """Pick the next famous passage that was not used in the current cycle."""
+    used = {tuple(x) for x in plog.get("famous_used", [])}
+    choices = [f for f in FAMOUS if (f[0], f[1]) not in used]
+    if not choices:
+        log("All famous passages used once - starting a new cycle.")
+        plog["famous_used"] = []
+        choices = list(FAMOUS)
+    surah, a1, a2, reciter_key = random.choice(choices)
+    max_len = float(cfg.get("famous_max_duration_seconds", 120))
+    items, total = [], 0.0
+    for a in range(a1, a2 + 1):
+        it = grab_ayah(reciter_key, surah, a, workdir)
+        if items and total + it["duration"] > max_len:
+            break
+        items.append(it)
+        total += it["duration"]
+    return reciter_key, items
+
+
 def pick_ayahs(cfg, reciter_key, already, workdir, forced=None):
     """
     Returns list of dicts: {surah, ayah, audio, duration}.
@@ -312,10 +411,7 @@ def pick_ayahs(cfg, reciter_key, already, workdir, forced=None):
     max_n = int(cfg.get("max_ayahs_per_video", 4))
 
     def grab(surah, ayah):
-        p = Path(workdir) / f"{surah:03d}{ayah:03d}.mp3"
-        if not p.exists():
-            download(audio_url(reciter_key, surah, ayah), p)
-        return {"surah": surah, "ayah": ayah, "audio": str(p), "duration": ffprobe_duration(p)}
+        return grab_ayah(reciter_key, surah, ayah, workdir)
 
     # --- Specific range from config / dashboard ---
     surah_cfg = forced.get("surah") if forced else cfg.get("surah")
@@ -461,20 +557,37 @@ def _pixabay_background(themes, used_ids, workdir):
 # ---------------------------------------------------------------------------
 USE_RAQM = features.check("raqm")   # proper Arabic shaping engine (Linux / GitHub Actions)
 
+# Caption styles. "random" in config.json picks one per video.
+#   done     = colour of words already read      upcoming = words not read yet
+#   current  = the word being read now           glow     = soft glow around the current word
+#   card     = dark rounded box behind the text  underline = bar under the current word
+STYLES = {
+    "classic":  {"done": (255, 255, 255, 255), "upcoming": (255, 255, 255, 255), "current": (242, 205, 120, 255),
+                 "glow": True, "card": False, "underline": False, "accent": (232, 200, 130)},
+    "karaoke":  {"done": (255, 255, 255, 255), "upcoming": (255, 255, 255, 110), "current": (255, 214, 110, 255),
+                 "glow": True, "card": False, "underline": False, "accent": (255, 214, 110)},
+    "card":     {"done": (245, 245, 245, 255), "upcoming": (245, 245, 245, 255), "current": (255, 205, 105, 255),
+                 "glow": False, "card": True, "underline": False, "accent": (255, 205, 105)},
+    "minimal":  {"done": (255, 255, 255, 235), "upcoming": (255, 255, 255, 235), "current": (255, 255, 255, 255),
+                 "glow": False, "card": False, "underline": True, "accent": (200, 200, 200)},
+    "emerald":  {"done": (255, 255, 255, 255), "upcoming": (255, 255, 255, 140), "current": (120, 230, 170, 255),
+                 "glow": True, "card": False, "underline": False, "accent": (120, 230, 170)},
+}
+
 
 def font(name, size):
     return ImageFont.truetype(str(FONTS_DIR / name), size,
                               layout_engine=ImageFont.Layout.RAQM if USE_RAQM else ImageFont.Layout.BASIC)
 
 
-def prepare_arabic(line):
+def prepare_arabic(text):
     """With RAQM the font engine shapes the letters. Without it, we shape them ourselves."""
     if USE_RAQM:
-        return line, {"direction": "rtl", "language": "ar"}
+        return text, {"direction": "rtl", "language": "ar"}
     import arabic_reshaper
     from bidi.algorithm import get_display
     reshaper = arabic_reshaper.ArabicReshaper({"delete_harakat": False, "support_ligatures": True})
-    return get_display(reshaper.reshape(line)), {}
+    return get_display(reshaper.reshape(text)), {}
 
 
 def text_width(draw, text, fnt, **kw):
@@ -488,27 +601,28 @@ def wrap_words(draw, words, fnt, max_w, arabic=False):
         test = " ".join(cur + [w])
         t, kw = prepare_arabic(test) if arabic else (test, {})
         if cur and text_width(draw, t, fnt, **kw) > max_w:
-            lines.append(" ".join(cur))
+            lines.append(cur)
             cur = [w]
         else:
             cur.append(w)
     if cur:
-        lines.append(" ".join(cur))
+        lines.append(cur)
     return lines
 
 
-def fit_text(draw, text, font_name, max_w, max_h, start, minimum, spacing, arabic=False):
-    """Find the biggest font size where the wrapped text fits inside the box."""
-    words = text.split()
-    if arabic:
-        # Keep small pause marks (like ۚ) glued to the word before them
-        merged = []
-        for w in words:
-            if merged and not re.search(r"[\u0621-\u064A\u0671-\u06D3]", w):
-                merged[-1] += w
-            else:
-                merged.append(w)
-        words = merged
+def arabic_words(text):
+    """Split Arabic into words, keeping small pause marks glued to the word before them."""
+    merged = []
+    for w in text.split():
+        if merged and not re.search(r"[\u0621-\u064A\u0671-\u06D3]", w):
+            merged[-1] += w
+        else:
+            merged.append(w)
+    return merged
+
+
+def fit_words(draw, words, font_name, max_w, max_h, start, minimum, spacing, arabic=False):
+    """Biggest font size where the wrapped words fit inside the box. Returns font, lines (lists of words), line height."""
     size = start
     while True:
         fnt = font(font_name, size)
@@ -519,64 +633,161 @@ def fit_text(draw, text, font_name, max_w, max_h, start, minimum, spacing, arabi
         size -= 4
 
 
-def draw_lines_with_shadow(canvas, lines, fnt, y, line_h, fill, arabic=False, shadow=True):
+def draw_lines_with_shadow(canvas, lines, fnt, y, line_h, fill, shadow=True):
+    """Centered plain (left-to-right) text lines with a soft shadow."""
     layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
     shadow_layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
     d, sd = ImageDraw.Draw(layer), ImageDraw.Draw(shadow_layer)
     for i, line in enumerate(lines):
-        t, kw = prepare_arabic(line) if arabic else (line, {})
-        w = text_width(d, t, fnt, **kw)
+        w = text_width(d, line, fnt)
         x = (W - w) // 2
         yy = y + i * line_h
-        d.text((x, yy), t, font=fnt, fill=fill, **kw)
+        d.text((x, yy), line, font=fnt, fill=fill)
         if shadow:
-            sd.text((x + 3, yy + 4), t, font=fnt, fill=(0, 0, 0, 200), **kw)
+            sd.text((x + 3, yy + 4), line, font=fnt, fill=(0, 0, 0, 200))
     if shadow:
         canvas.alpha_composite(shadow_layer.filter(ImageFilter.GaussianBlur(6)))
     canvas.alpha_composite(layer)
 
 
-def make_header_png(path, surah, reciter_name, watermark):
-    """Top title (surah + reciter) and the watermark. Stays on screen the whole video."""
+def make_header_png(path, surah, reciter_name, watermark, accent=(232, 200, 130)):
+    """Top title (surah + reciter) and optional watermark. Stays on screen the whole video."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    gold = (232, 200, 130, 255)
-    f1 = font("Lato-Bold.ttf", 50)
-    f2 = font("Lato-Italic.ttf", 36)
-    title = f"Surah {SURAH_NAMES[surah - 1]}"
-    draw_lines_with_shadow(img, [title], f1, 200, 60, gold)
-    d.line([(W // 2 - 90, 278), (W // 2 + 90, 278)], fill=(232, 200, 130, 180), width=3)
-    draw_lines_with_shadow(img, [f"Recited by {reciter_name}"], f2, 298, 44, (235, 235, 235, 235))
-    # ---- WATERMARK: text comes from "watermark_text" in config.json ----
+    draw_lines_with_shadow(img, [f"Surah {SURAH_NAMES[surah - 1]}"], font("Lato-Bold.ttf", 50), 200, 60, accent + (255,))
+    d.line([(W // 2 - 90, 278), (W // 2 + 90, 278)], fill=accent + (180,), width=3)
+    draw_lines_with_shadow(img, [f"Recited by {reciter_name}"], font("Lato-Italic.ttf", 36), 298, 44, (235, 235, 235, 235))
+    # ---- WATERMARK: text comes from "watermark_text" in config.json (empty = no watermark) ----
     if watermark:
-        fw = font("Lato-Bold.ttf", 30)
-        draw_lines_with_shadow(img, [watermark], fw, 1560, 36, (255, 255, 255, 150))
+        draw_lines_with_shadow(img, [watermark], font("Lato-Bold.ttf", 30), 1560, 36, (255, 255, 255, 150))
     img.save(path)
 
 
-def make_ayah_png(path, arabic, english, surah, ayah):
-    """Arabic in the middle, English under it, verse number below."""
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
+def word_timeline(item, n_words):
+    """Start time (seconds, inside this ayah's audio) of each word.
+    Exact from quran.com when available, otherwise estimated from word length."""
+    segs = item.get("segments")
+    if segs and item.get("qc_words") and len(item["qc_words"]) == n_words:
+        starts = [None] * n_words
+        for pos, st, _en in segs:
+            if 1 <= pos <= n_words and starts[pos - 1] is None:
+                starts[pos - 1] = st
+        last = 0.0
+        for i in range(n_words):                 # fill any gaps
+            if starts[i] is None:
+                starts[i] = last
+            last = starts[i]
+        return starts, True
+    dur = item["duration"]
+    lead = min(0.35, dur * 0.05)
+    usable = max(0.5, dur * 0.95 - lead)
+    words = item["words"]
+    weights = [len(HARAKAT_RE.sub("", w)) + 1.5 for w in words]
+    total = sum(weights)
+    starts, t = [], lead
+    for wgt in weights:
+        starts.append(t)
+        t += usable * wgt / total
+    return starts, False
+
+
+def render_ayah_frames(item, style, highlight, workdir):
+    """Draw the text for one ayah. Returns [(png_path, seconds), ...] covering the ayah's audio."""
+    words = item["words"]
+    img0 = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d0 = ImageDraw.Draw(img0)
     max_w = W - 160
-    # Arabic (top part of the safe zone)
-    # Amiri Quran needs the RAQM engine; the basic engine (often on Windows) needs Amiri Regular
     arabic_font = "AmiriQuran-Regular.ttf" if USE_RAQM else "Amiri-Regular.ttf"
-    afont, alines, aline_h = fit_text(d, arabic, arabic_font, max_w, 560,
-                                      start=96, minimum=46, spacing=1.75, arabic=True)
-    # English
-    efont, elines, eline_h = fit_text(d, english, "Lato-Regular.ttf", max_w, 380,
-                                      start=46, minimum=28, spacing=1.35)
+    afont, alines, aline_h = fit_words(d0, words, arabic_font, max_w, 560, 96, 46, 1.75, arabic=True)
+    efont, elines_w, eline_h = fit_words(d0, item["english"].split(), "Lato-Regular.ttf", max_w, 380, 46, 28, 1.35)
+    elines = [" ".join(l) for l in elines_w]
     gap = 70
-    block_h = len(alines) * aline_h + gap + len(elines) * eline_h
-    top = 420 + max(0, (1080 - block_h) // 2)        # center inside y=420..1500
-    draw_lines_with_shadow(img, alines, afont, top, aline_h, (255, 255, 255, 255), arabic=True)
+    block_h = len(alines) * aline_h + gap + len(elines) * eline_h + 70
+    top = 420 + max(0, (1080 - block_h) // 2)
+
+    # Position every Arabic word (right-to-left)
+    space = text_width(d0, " ", afont) or int(afont.size * 0.28)
+    baseline = d0.textbbox((0, 0), prepare_arabic("ا")[0], font=afont, **prepare_arabic("ا")[1])[3]
+    boxes = []   # (shaped_text, kw, x, y, w)
+    for li, line in enumerate(alines):
+        shaped = [prepare_arabic(PAUSE_RE.sub("", w)) for w in line]
+        widths = [text_width(d0, t, afont, **kw) for t, kw in shaped]
+        line_w = sum(widths) + space * (len(line) - 1)
+        x_right = (W + line_w) // 2
+        y = top + li * aline_h
+        for (t, kw), w, raw in zip(shaped, widths, line):
+            boxes.append((t, kw, x_right - w, y, w, PAUSE_RE.findall(raw)))
+            x_right -= w + space
+
+    mfont = font("AmiriQuran-Regular.ttf" if USE_RAQM else "Amiri-Regular.ttf", max(26, int(afont.size * 0.6)))
+
+    # Base layer: card, shadows, English, verse number
+    base = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    if style["card"]:
+        card = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(card).rounded_rectangle([50, top - 50, W - 50, top + block_h + 10], radius=40, fill=(0, 0, 0, 120))
+        base.alpha_composite(card)
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sh)
+    for t, kw, x, y, w, _m in boxes:
+        sd.text((x + 3, y + 4), t, font=afont, fill=(0, 0, 0, 200), **kw)
+    base.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
     ey = top + len(alines) * aline_h + gap
-    draw_lines_with_shadow(img, elines, efont, ey, eline_h, (225, 225, 225, 255))
-    ref_y = ey + len(elines) * eline_h + 30
-    draw_lines_with_shadow(img, [f"[ {surah}:{ayah} ]"], font("Lato-Bold.ttf", 34),
-                           ref_y, 40, (232, 200, 130, 230))
-    img.save(path)
+    draw_lines_with_shadow(base, elines, efont, ey, eline_h, (225, 225, 225, 255))
+    draw_lines_with_shadow(base, [f"[ {item['surah']}:{item['ayah']} ]"], font("Lato-Bold.ttf", 34),
+                           ey + len(elines) * eline_h + 30, 40, style["accent"] + (230,))
+
+    def frame(current):
+        img = base.copy()
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        dl = ImageDraw.Draw(layer)
+        for i, (t, kw, x, y, w, marks) in enumerate(boxes):
+            if current < 0:
+                fill = style["done"]
+            elif i < current:
+                fill = style["done"]
+            elif i == current:
+                fill = style["current"]
+            else:
+                fill = style["upcoming"]
+            dl.text((x, y), t, font=afont, fill=fill, **kw)
+            if marks:   # pause sign (e.g. \u06da) drawn small, above the end of the word
+                mt, mkw = prepare_arabic("\u00a0" + marks[0])     # no-break space = invisible base
+                mw = text_width(dl, mt, mfont, **mkw)
+                dl.text((x - mw // 2, y - int(afont.size * 0.05)), mt, font=mfont, fill=style["accent"] + (235,), **mkw)
+        if current >= 0 and (style["glow"] or style["underline"]):
+            t, kw, x, y, w, _m = boxes[current]
+            if style["glow"]:
+                pad = 40
+                gl = Image.new("RGBA", (w + 2 * pad, aline_h + 2 * pad), (0, 0, 0, 0))
+                ImageDraw.Draw(gl).text((pad, pad), t, font=afont, fill=style["current"][:3] + (170,), **kw)
+                img.alpha_composite(gl.filter(ImageFilter.GaussianBlur(12)), (max(0, x - pad), max(0, y - pad)))
+            if style["underline"]:
+                uy = y + baseline + int(afont.size * 0.22)
+                dl.rounded_rectangle([x, uy, x + w, uy + 6], radius=3, fill=style["accent"] + (255,))
+        img.alpha_composite(layer)
+        return img
+
+    dur = item["duration"]
+    stem = Path(workdir) / f"t_{item['surah']}_{item['ayah']}"
+    if not highlight:
+        p = f"{stem}_all.png"
+        frame(-1).save(p)
+        return [(p, dur)], False
+    starts, exact = word_timeline(item, len(boxes))
+    frames = []
+    if starts[0] > 0.05:
+        p = f"{stem}_pre.png"
+        frame(-1).save(p)
+        frames.append((p, starts[0]))
+    for i, st in enumerate(starts):
+        end = starts[i + 1] if i + 1 < len(starts) else dur
+        if end - st <= 0.01:
+            continue
+        p = f"{stem}_{i:03d}.png"
+        frame(i).save(p)
+        frames.append((p, end - st))
+    return frames, exact
 
 
 # ---------------------------------------------------------------------------
@@ -591,34 +802,32 @@ def build_video(items, header_png, background, out_path, darkness, workdir):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
                     "-i", str(list_file), "-af", f"apad=pad_dur={tail}", "-c:a", "aac", "-b:a", "192k",
                     str(audio)], check=True)
-    # Real durations after joining (keeps text in sync with the voice)
     total = sum(i["duration"] for i in items) + tail
+
+    # 2) Text track: every caption picture with how long it stays on screen
+    frames = [f for i in items for f in i["frames"]]
+    p_last, d_last = frames[-1]
+    frames[-1] = (p_last, d_last + tail)
+    txt_list = Path(workdir) / "text_list.txt"
+    lines = []
+    for p, d in frames:
+        lines.append(f"file '{Path(p).as_posix()}'\nduration {max(d, 0.034):.3f}\n")
+    lines.append(f"file '{Path(frames[-1][0]).as_posix()}'\n")
+    txt_list.write_text("".join(lines), encoding="utf-8")
 
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-stats"]
     if background:
         cmd += ["-stream_loop", "-1", "-i", background]
     else:
         cmd += ["-f", "lavfi", "-i", f"color=c=0x0d1321:s={W}x{H}:r={FPS}"]
-    cmd += ["-i", str(audio), "-loop", "1", "-i", header_png]
-    seg_durs = [i["duration"] for i in items]
-    seg_durs[-1] += tail
-    for i, d in zip(items, seg_durs):
-        cmd += ["-loop", "1", "-t", f"{d:.3f}", "-framerate", str(FPS), "-i", i["png"]]
-
+    cmd += ["-i", str(audio), "-loop", "1", "-i", header_png,
+            "-f", "concat", "-safe", "0", "-i", str(txt_list)]
     f = [f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={FPS},"
-         f"drawbox=x=0:y=0:w=iw:h=ih:color=black@{darkness}:t=fill,vignette=PI/5[bg]"]
-    labels = []
-    for n, d in enumerate(seg_durs):
-        idx = 3 + n
-        fade = min(0.35, d / 4)
-        f.append(f"[{idx}:v]format=rgba,fade=t=in:st=0:d={fade:.2f}:alpha=1,"
-                 f"fade=t=out:st={d - fade:.3f}:d={fade:.2f}:alpha=1,setsar=1[s{n}]")
-        labels.append(f"[s{n}]")
-    f.append(f"{''.join(labels)}concat=n={len(labels)}:v=1:a=0,format=rgba[txt]")
-    f.append("[2:v]format=rgba,fade=t=in:st=0:d=0.6:alpha=1[hdr]")
-    f.append("[bg][hdr]overlay=0:0:shortest=1[b1]")
-    f.append("[b1][txt]overlay=0:0:eof_action=pass,format=yuv420p[v]")
-
+         f"drawbox=x=0:y=0:w=iw:h=ih:color=black@{darkness}:t=fill,vignette=PI/5[bg]",
+         f"[3:v]fps={FPS},format=rgba,setsar=1[txt]",
+         "[2:v]format=rgba,fade=t=in:st=0:d=0.6:alpha=1[hdr]",
+         "[bg][hdr]overlay=0:0:shortest=1[b1]",
+         "[b1][txt]overlay=0:0:eof_action=repeat,format=yuv420p[v]"]
     cmd += ["-filter_complex", ";".join(f), "-map", "[v]", "-map", "1:a",
             "-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
             "-r", str(FPS), "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out_path)]
@@ -663,13 +872,29 @@ def upload_to_youtube(video_path, title, description, tags, privacy, category_id
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
+def is_famous_run(cfg, mode):
+    if mode in ("famous", "normal"):
+        return mode == "famous"
+    if not cfg.get("famous_daily", True):
+        return False
+    try:
+        from zoneinfo import ZoneInfo
+        hour = dt.datetime.now(ZoneInfo("America/Chicago")).hour
+    except Exception:
+        hour = (dt.datetime.utcnow().hour - 6) % 24
+    return hour >= int(cfg.get("famous_from_hour", 17))   # the evening run
+
+
 def main():
-    ap = argparse.ArgumentParser(description="New Era Trading - Quran Shorts Bot")
+    ap = argparse.ArgumentParser(description="Quran Shorts Bot")
     ap.add_argument("--no-upload", action="store_true", help="Make the video only (test mode)")
     ap.add_argument("--reciter", help="Override reciter key (or 'random')")
     ap.add_argument("--surah", help="Override surah number")
     ap.add_argument("--ayah-start", type=int)
     ap.add_argument("--ayah-end", type=int)
+    ap.add_argument("--mode", choices=["auto", "normal", "famous"], default="auto",
+                    help="famous = a well-known passage by its famous reciter (auto: the evening run)")
+    ap.add_argument("--style", help="Caption style: " + ", ".join(STYLES) + " or random")
     args = ap.parse_args()
 
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
@@ -677,31 +902,44 @@ def main():
 
     cfg = load_config()
     plog = load_posted_log()
+    plog.setdefault("famous_used", [])
     already = posted_set(plog)
     log(f"Already posted: {len(already)} ayahs. Arabic shaping engine: {'RAQM' if USE_RAQM else 'basic + reshaper'}")
 
-    reciter_key = choose_reciter(cfg, args.reciter)
-    reciter_name = RECITERS[reciter_key]["name"]
-    log(f"Reciter: {reciter_name}")
-
-    forced = None
-    if args.surah:
-        forced = {"surah": args.surah, "ayah_start": args.ayah_start, "ayah_end": args.ayah_end}
+    famous = (not args.surah) and is_famous_run(cfg, args.mode)
+    style_name = args.style or cfg.get("caption_style", "random")
+    if style_name not in STYLES:
+        style_name = random.choice(list(STYLES))
+    style = STYLES[style_name]
+    highlight = bool(cfg.get("highlight_words", True))
 
     OUTPUT_DIR.mkdir(exist_ok=True)
     workdir = tempfile.mkdtemp(prefix="quranshort_")
     try:
-        items = pick_ayahs(cfg, reciter_key, already, workdir, forced)
+        if famous:
+            reciter_key, items = pick_famous(cfg, plog, workdir)
+            log("Famous recitation of the day")
+        else:
+            reciter_key = choose_reciter(cfg, args.reciter)
+            forced = None
+            if args.surah:
+                forced = {"surah": args.surah, "ayah_start": args.ayah_start, "ayah_end": args.ayah_end}
+            items = pick_ayahs(cfg, reciter_key, already, workdir, forced)
+        reciter_name = RECITERS[reciter_key]["name"]
         surah = items[0]["surah"]
         ref = f"{surah}:{items[0]['ayah']}" + (f"-{items[-1]['ayah']}" if len(items) > 1 else "")
-        log(f"Verses: Surah {SURAH_NAMES[surah - 1]} {ref}")
+        log(f"Reciter: {reciter_name} | Verses: Surah {SURAH_NAMES[surah - 1]} {ref} | Caption style: {style_name}")
 
+        exact_all = True
         for i in items:
-            i["arabic"], i["english"] = fetch_ayah_text(i["surah"], i["ayah"])
-            i["png"] = str(Path(workdir) / f"text_{i['ayah']}.png")
-            make_ayah_png(i["png"], i["arabic"], i["english"], i["surah"], i["ayah"])
+            arabic, i["english"] = fetch_ayah_text(i["surah"], i["ayah"])
+            i["words"] = i.get("qc_words") or arabic_words(arabic)
+            i["frames"], exact = render_ayah_frames(i, style, highlight, workdir)
+            exact_all = exact_all and exact
+        if highlight:
+            log("Word highlight timing: " + ("exact (quran.com)" if exact_all else "estimated"))
         header = str(Path(workdir) / "header.png")
-        make_header_png(header, surah, reciter_name, cfg.get("watermark_text", ""))
+        make_header_png(header, surah, reciter_name, cfg.get("watermark_text", ""), style["accent"])
 
         bg, bg_info = fetch_background(cfg, set(plog["backgrounds"][-60:]), workdir)
         stamp = dt.datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -726,7 +964,9 @@ def main():
                        + (f"{bg_info['credit']}\n" if bg_info else "")
                        + f"\n{tags_line}")
         tags = [t.lstrip("#") for t in cfg.get("hashtags", [])] + [reciter_name, f"Surah {SURAH_NAMES[surah - 1]}"]
-        title = cfg["title"].replace("{surah}", SURAH_NAMES[surah - 1]).replace("{ref}", ref).replace("{reciter}", reciter_name)
+        title_tpl = cfg.get("famous_title") if famous and cfg.get("famous_title") else cfg["title"]
+        title = title_tpl.replace("{surah}", f"Surah {SURAH_NAMES[surah - 1]}" if famous else SURAH_NAMES[surah - 1]) \
+                         .replace("{ref}", ref).replace("{reciter}", reciter_name)
         log("Uploading to YouTube...")
         vid = upload_to_youtube(out, title, description, tags, cfg.get("privacy_status", "public"),
                                 cfg.get("category_id", "22"))
@@ -735,7 +975,9 @@ def main():
         today = dt.datetime.utcnow().isoformat(timespec="seconds") + "Z"
         for i in items:
             plog["posted"].append({"surah": i["surah"], "ayah": i["ayah"], "reciter": reciter_key,
-                                   "video_id": vid, "date": today})
+                                   "video_id": vid, "date": today, **({"famous": True} if famous else {})})
+        if famous:
+            plog["famous_used"].append([items[0]["surah"], items[0]["ayah"]])
         if bg_info:
             plog["backgrounds"].append(bg_info["id"])
         save_posted_log(plog)

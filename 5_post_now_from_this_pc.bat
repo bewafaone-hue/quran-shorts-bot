@@ -1,5 +1,5 @@
 @echo off
-title New Era Trading - Make AND upload a Short now
+title Make AND upload a Short now
 cd /d "%~dp0"
 if not exist venv ( echo Run 1_setup.bat first. & pause & exit /b 1 )
 echo This will make a video and UPLOAD it to YouTube.

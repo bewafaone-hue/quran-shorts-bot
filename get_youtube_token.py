@@ -1,5 +1,5 @@
 """
-New Era Trading - get your YouTube "refresh token" (one time only)
+Quran Shorts Bot - get your YouTube "refresh token" (one time only)
 =================================================================
 1. Put the file you downloaded from Google Cloud in this folder and name it
    client_secret.json
@@ -27,6 +27,18 @@ if not SECRET.exists():
     SECRET = found[0]
 
 flow = InstalledAppFlow.from_client_secrets_file(str(SECRET), SCOPES)
+
+# Save the sign-in link to auth_url.txt too (handy if the browser doesn't open)
+import webbrowser
+_real_get = webbrowser.get
+class _SaveAndOpen:
+    def open(self, url, *a, **k):
+        (BASE / "auth_url.txt").write_text(url, encoding="utf-8")
+        try:
+            return _real_get().open(url, *a, **k)
+        except Exception:
+            return False
+webbrowser.get = lambda *a, **k: _SaveAndOpen()
 creds = flow.run_local_server(port=0, access_type="offline", prompt="consent",
                               success_message="Done! You can close this tab and go back to the black window.")
 

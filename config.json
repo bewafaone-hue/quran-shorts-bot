@@ -14,7 +14,7 @@
     "misty mountains"
   ],
   "overlay_darkness": 0.55,
-  "watermark_text": "New Era Trading",
+  "watermark_text": "",
   "upload_enabled": true,
   "title": "Peaceful Quran Recitation | Daily Reminder #shorts #quran",
   "description": "Listen to this peaceful Quran recitation and take a moment to reflect. Subscribe for daily Quranic reminders and recitations to bring peace to your day.",
@@ -33,5 +33,11 @@
     "#holyquran"
   ],
   "privacy_status": "public",
-  "category_id": "22"
+  "category_id": "22",
+  "caption_style": "random",
+  "highlight_words": true,
+  "famous_daily": true,
+  "famous_from_hour": 17,
+  "famous_max_duration_seconds": 120,
+  "famous_title": "{surah} | {reciter} | Beautiful Quran Recitation #shorts #quran"
 }

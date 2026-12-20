@@ -1,5 +1,5 @@
 """
-New Era Trading - Quran Shorts Dashboard
+Quran Shorts Dashboard
 ========================================
 A small website that edits config.json (reciter, surah, etc.).
 
@@ -51,7 +51,7 @@ def protected(f):
             auth = request.authorization
             if not auth or auth.password != PASSWORD:
                 return Response("Password required", 401,
-                                {"WWW-Authenticate": 'Basic realm="New Era Trading Dashboard"'})
+                                {"WWW-Authenticate": 'Basic realm="Quran Shorts Dashboard"'})
         return f(*a, **kw)
     return wrapper
 
@@ -95,7 +95,9 @@ def options():
     reciters = [{"key": "random", "name": "Random (different each video)"}] + \
                [{"key": k, "name": v["name"]} for k, v in bot.RECITERS.items()]
     surahs = [{"number": i + 1, "name": n, "ayahs": bot.AYAH_COUNTS[i]} for i, n in enumerate(bot.SURAH_NAMES)]
-    return jsonify(reciters=reciters, surahs=surahs)
+    styles = [{"key": "random", "name": "Random (different each video)"}] + \
+             [{"key": k, "name": k.capitalize()} for k in bot.STYLES]
+    return jsonify(reciters=reciters, surahs=surahs, styles=styles)
 
 
 @app.route("/api/config", methods=["GET"])
@@ -122,6 +124,7 @@ def save_config():
     new = request.get_json(force=True)
     cfg = bot.load_config()
     allowed = ["reciter", "surah", "ayah_start", "ayah_end", "max_duration_seconds",
+               "caption_style", "highlight_words", "famous_daily",
                "watermark_text", "overlay_darkness", "background_themes", "upload_enabled",
                "title", "description", "hashtags", "privacy_status"]
     for k in allowed:
@@ -180,6 +183,9 @@ def start_test():
     args = []
     if d.get("reciter"):
         args += ["--reciter", d["reciter"]]
+    if d.get("caption_style"):
+        args += ["--style", d["caption_style"]]
+    args += ["--mode", "famous" if d.get("test_famous") else "normal"]
     if d.get("surah") not in (None, "", "random"):
         args += ["--surah", str(d["surah"])]
         if d.get("ayah_start"):
@@ -215,5 +221,5 @@ def run_github():
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "5000"))
-    print(f"\n  New Era Trading - Quran Shorts Dashboard\n  Open http://127.0.0.1:{port} in your browser\n")
+    print(f"\n  Quran Shorts Dashboard\n  Open http://127.0.0.1:{port} in your browser\n")
     app.run(host=os.getenv("HOST", "127.0.0.1"), port=port, debug=False)

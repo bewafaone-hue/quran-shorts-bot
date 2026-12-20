@@ -1,4 +1,4 @@
-# Quran Shorts Bot — New Era Trading
+# Quran Shorts Bot — The Quran Hub
 
 Makes a vertical Quran YouTube Short (1080x1920) and uploads it 3 times a day.
 Each Short has a calm background, Arabic text, the English translation, the surah name and the reciter.
@@ -126,7 +126,7 @@ The bot on GitHub reads `config.json` **from the repo**. There are two ways to g
 
 ## Part 5 — Host the dashboard online (free) — optional
 
-So you can change the reciter from your phone, e.g. at `quran.neweratrading.us`.
+So you can change the reciter from your phone.
 
 **Recommended: Render.com (free plan)**
 1. Sign up at https://render.com with your GitHub account.
@@ -136,7 +136,7 @@ So you can change the reciter from your phone, e.g. at `quran.neweratrading.us`.
    - Start command: `gunicorn dashboard:app --bind 0.0.0.0:$PORT`
 4. **Environment** → add `GITHUB_TOKEN`, `GITHUB_REPO`, and **`DASHBOARD_PASSWORD`** (very important online).
 5. Deploy. Render gives you a link like `https://quran-shorts.onrender.com`.
-   To use your own domain: Render → Settings → Custom Domain → add `quran.neweratrading.us`,
+   To use your own domain: Render → Settings → Custom Domain → add your subdomain,
    then add the CNAME record it shows in your domain's DNS.
 
 Online, use **Save settings** and **Post one now**. The "Make test video" button needs FFmpeg and is meant for your PC.
@@ -148,15 +148,15 @@ on your PC, or on GitHub through GitHub's API.
 
 ---
 
-## Where to change the "New Era Trading" watermark
+## Captions, highlighting and the famous recitation
 
-| Where | How to change it |
-|---|---|
-| On the video | Dashboard → More settings → **Watermark text** (or `"watermark_text"` in `config.json`). Blank = no watermark. Position: `make_header_png()` in `upload_bot.py`, the number `1560` is the height from the top. |
-| Dashboard header | `templates/index.html` → `<div class="brand">New Era Trading</div>` |
-| Dashboard footer | `templates/index.html` → `<footer>` line |
-
----
+- **Caption styles** (`caption_style`): `classic`, `karaoke`, `card`, `minimal`, `emerald`, or `random`.
+  They are defined in `STYLES` near the middle of `upload_bot.py` — colours are easy to change there.
+- **Word highlight** (`highlight_words`): the word being recited lights up.
+  Exact timing (from quran.com) for Mishary Alafasy, Abdul Basit and Al-Sudais; estimated for the others.
+- **Famous recitation** (`famous_daily`): the evening run (after 5 PM Houston time) posts a well-known passage
+  (Al-Fatihah, Ayat al-Kursi, Ar-Rahman, Al-Mulk …) by a reciter known for it. The list is `FAMOUS` in `upload_bot.py`.
+- **Watermark** (`watermark_text`): empty = no watermark.
 
 ## Settings in `config.json`
 
@@ -165,6 +165,8 @@ on your PC, or on GitHub through GitHub's API.
 | `reciter` | `random`, `yasser_al_dosari`, `abdul_rahman_al_sudais`, `saad_al_ghamdi`, `maher_al_muaiqly`, `mishary_alafasy`, `abdul_basit` |
 | `surah` | `random` or a number 1–114 |
 | `ayah_start` / `ayah_end` | a fixed range (only used once — after it's posted, the bot goes back to random in that surah) |
+| `caption_style` | `random`, `classic`, `karaoke`, `card`, `minimal`, `emerald` |
+| `famous_daily` | `true` = evening post is a famous recitation |
 | `max_duration_seconds` | longest video. The bot adds up to 4 ayahs in a row while staying under this |
 | `background_themes` | words searched on Pexels |
 | `overlay_darkness` | 0.0 = no darkening, 0.9 = very dark |
@@ -189,12 +191,3 @@ on your PC, or on GitHub through GitHub's API.
 - **Please review** the first few videos yourself to make sure the text and audio match.
 
 ---
-
-## Selling this as a product (ideas)
-
-- **Windows .exe for a client:** package the dashboard with PyInstaller
-  (`pip install pyinstaller` → `pyinstaller --onefile --add-data "templates;templates" --add-data "fonts;fonts" dashboard.py`).
-  Each client uses their own YouTube + Pexels keys. A license key check can be added at startup.
-- **Web SaaS on neweratrading.us:** host the dashboard with user logins (one config + log per customer, stored in a database),
-  run the video jobs on a small server or GitHub Actions per customer, and charge a monthly plan
-  (e.g. via PayPal subscriptions). Each customer connects their own YouTube channel through Google login.
