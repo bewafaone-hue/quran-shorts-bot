@@ -1,0 +1,100 @@
+# Quran Shorts Bot - post one Short right now (manual button)
+# GitHub -> Actions tab -> "Post a Short now" -> Run workflow
+
+name: Post a Short now
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "What to post"
+        type: choice
+        default: normal
+        options: [normal, famous]
+      reciter:
+        description: "Reciter (normal posts only)"
+        type: choice
+        default: from-settings
+        options: [from-settings, random, muhammad_al_luhaidan, yasser_al_dosari, maher_al_muaiqly, mishary_alafasy, abdul_basit, abdul_rahman_al_sudais, saad_al_ghamdi]
+      surah:
+        description: "Surah number 1-114 (leave empty = random)"
+        required: false
+        default: ""
+      ayah_start:
+        description: "From ayah (optional)"
+        required: false
+        default: ""
+      ayah_end:
+        description: "To ayah (optional)"
+        required: false
+        default: ""
+      style:
+        description: "Caption style"
+        type: choice
+        default: from-settings
+        options: [from-settings, random, classic, karaoke, card, minimal, emerald]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: quran-shorts-bot
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install FFmpeg and Arabic text shaping libraries
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg libraqm0 libfribidi0 libharfbuzz0b
+      - run: pip install -r requirements.txt
+      - name: Make and upload the Short
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          KIND: ${{ inputs.kind }}
+          RECITER: ${{ inputs.reciter }}
+          SURAH: ${{ inputs.surah }}
+          A1: ${{ inputs.ayah_start }}
+          A2: ${{ inputs.ayah_end }}
+          STYLE: ${{ inputs.style }}
+        run: |
+          ARGS="--mode $KIND"
+          if [ "$RECITER" != "from-settings" ]; then ARGS="$ARGS --reciter $RECITER"; fi
+          if [ "$STYLE" != "from-settings" ]; then ARGS="$ARGS --style $STYLE"; fi
+          if [ -n "$SURAH" ]; then
+            ARGS="$ARGS --surah $SURAH"
+            if [ -n "$A1" ]; then ARGS="$ARGS --ayah-start $A1 --ayah-end ${A2:-$A1}"; fi
+          fi
+          echo "Running: python upload_bot.py $ARGS"
+          python upload_bot.py $ARGS
+      - name: Save posted_log.json back to the repo
+        if: success()
+        run: |
+          git config user.name "quran-shorts-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add posted_log.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Bot: update posted_log.json"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push
+          fi
+      - name: Keep a copy of the video (3 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-manual-${{ github.run_number }}
+          path: output/*.mp4
+          retention-days: 3
+          if-no-files-found: ignore
