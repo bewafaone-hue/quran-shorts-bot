@@ -370,6 +370,13 @@
       "video_id": "i55rgleIDJk",
       "date": "2026-12-23T23:24:09Z",
       "famous": true
+    },
+    {
+      "surah": 1,
+      "ayah": 1,
+      "reciter": "muhammad_al_luhaidan",
+      "video_id": "ucfHCR9rXuQ",
+      "date": "2026-12-24T02:46:23Z"
     }
   ],
   "backgrounds": [
@@ -385,7 +392,8 @@
     "pb227567",
     "pb215149",
     "pb261413",
-    "pb369148"
+    "pb369148",
+    "pb372041"
   ],
   "famous_used": [
     [
