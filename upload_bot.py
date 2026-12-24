@@ -175,6 +175,7 @@ DEFAULT_CONFIG = {
     "famous_daily": True,
     "famous_from_hour": 17,
     "famous_max_duration_seconds": 120,
+    "auto_max_video_seconds": 59,     # scheduled (automatic) videos are always shorter than 1 minute
     "famous_title": "{surah} | {reciter} | Beautiful Quran Recitation #shorts #quran",
     "upload_enabled": True,
     "title": "Peaceful Quran Recitation | Daily Reminder #shorts #quran",
@@ -436,32 +437,45 @@ def grab_ayah(reciter_key, surah, ayah, workdir):
     return item
 
 
-def pick_famous(cfg, plog, workdir):
-    """Pick the next famous passage that was not used in the current cycle."""
+def pick_famous(cfg, plog, workdir, cap=None):
+    """Pick the next famous passage that was not used in the current cycle.
+    cap = longest allowed recitation in seconds (automatic runs); None = no 1-minute limit (manual runs).
+    Returns (reciter_key, items) or (None, None) if no famous passage fits the cap."""
     used = {tuple(x) for x in plog.get("famous_used", [])}
     choices = [f for f in FAMOUS if (f[0], f[1], f[3]) not in used]
     if not choices:
         log("All famous passages used once - starting a new cycle.")
         plog["famous_used"] = []
         choices = list(FAMOUS)
-    surah, a1, a2, reciter_key = random.choice(choices)
+    random.shuffle(choices)
     max_len = float(cfg.get("famous_max_duration_seconds", 120))
-    items, total = [], 0.0
-    for a in range(a1, a2 + 1):
-        it = grab_ayah(reciter_key, surah, a, workdir)
-        if items and total + it["duration"] > max_len:
-            break
-        items.append(it)
-        total += it["duration"]
-    return reciter_key, items
+    if cap is not None:
+        max_len = min(max_len, cap)
+    for surah, a1, a2, reciter_key in choices[:8]:
+        items, total = [], 0.0
+        for a in range(a1, a2 + 1):
+            it = grab_ayah(reciter_key, surah, a, workdir)
+            if total + it["duration"] > max_len:
+                break
+            items.append(it)
+            total += it["duration"]
+        if items:
+            if items[-1]["ayah"] < a2:
+                log(f"Famous passage {surah}:{a1}-{a2} trimmed to {surah}:{a1}-{items[-1]['ayah']} "
+                    f"({total:.0f}s) to stay under the time limit.")
+            return reciter_key, items
+        log(f"Famous passage {surah}:{a1} is longer than {max_len:.0f}s by itself - trying another.")
+    return None, None
 
 
-def pick_ayahs(cfg, reciter_key, already, workdir, forced=None):
+def pick_ayahs(cfg, reciter_key, already, workdir, forced=None, cap=None):
     """
     Returns list of dicts: {surah, ayah, audio, duration}.
     Keeps adding consecutive ayahs while total length <= max_duration_seconds.
     """
     max_len = float(cfg.get("max_duration_seconds", 58))
+    if cap is not None:
+        max_len = min(max_len, cap)      # automatic runs: never 1 minute or longer
     max_n = int(cfg.get("max_ayahs_per_video", 4))
 
     def grab(surah, ayah):
@@ -482,10 +496,24 @@ def pick_ayahs(cfg, reciter_key, already, workdir, forced=None):
                 log(f"Using your chosen range {s}:{a_start}-{a_end}")
                 items = [grab(s, a) for a in wanted]
                 total = sum(i["duration"] for i in items)
-                if total > max_len + 2:
-                    log(f"WARNING: range is {total:.0f}s long (Shorts work best under 60s).")
-                return items
-            log(f"Range {s}:{a_start}-{a_end} was already posted (fully or partly). Picking random ayahs instead.")
+                if cap is not None and total > cap:
+                    kept, t = [], 0.0
+                    for it in items:
+                        if t + it["duration"] > cap:
+                            break
+                        kept.append(it)
+                        t += it["duration"]
+                    if kept:
+                        log(f"Automatic run: range trimmed to {s}:{kept[0]['ayah']}-{kept[-1]['ayah']} "
+                            f"({t:.0f}s) to stay under 1 minute.")
+                        return kept
+                    log("Automatic run: the first chosen ayah is over 1 minute by itself - picking random ayahs instead.")
+                else:
+                    if total > max_len + 2:
+                        log(f"Note: range is {total:.0f}s long (manual run - no 1-minute limit).")
+                    return items
+            else:
+                log(f"Range {s}:{a_start}-{a_end} was already posted (fully or partly). Picking random ayahs instead.")
             surah_choices = [s]
         else:
             surah_choices = [s]
@@ -949,6 +977,9 @@ def main():
     ap.add_argument("--mode", choices=["auto", "normal", "famous"], default="auto",
                     help="famous = a well-known passage by its famous reciter (auto: the evening run)")
     ap.add_argument("--style", help="Caption style: " + ", ".join(STYLES) + " or random")
+    ap.add_argument("--manual", action="store_true",
+                    help="Manual run (GitHub 'Run workflow' button): no 1-minute limit. "
+                         "Without it (scheduled runs) every video is kept under 1 minute.")
     args = ap.parse_args()
 
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
@@ -967,18 +998,29 @@ def main():
     style = STYLES[style_name]
     highlight = bool(cfg.get("highlight_words", True))
 
+    # Scheduled (automatic) runs: whole video under 1 minute (0.8 s end pause included).
+    # GitHub tells us how the run started: "schedule" = automatic, "workflow_dispatch" = Run workflow button.
+    manual = args.manual or os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch"
+    cap = None if manual else float(cfg.get("auto_max_video_seconds", 59)) - 1.0
+    log("Length limit: " + ("none (manual run)" if cap is None else f"under 1 minute (recitation up to {cap:.0f}s)"))
+
     OUTPUT_DIR.mkdir(exist_ok=True)
     workdir = tempfile.mkdtemp(prefix="quranshort_")
     try:
+        items = None
         if famous:
-            reciter_key, items = pick_famous(cfg, plog, workdir)
-            log("Famous recitation of the day")
-        else:
+            reciter_key, items = pick_famous(cfg, plog, workdir, cap)
+            if items:
+                log("Famous recitation of the day")
+            else:
+                log("No famous passage fits under 1 minute - posting regular verses instead.")
+                famous = False
+        if not items:
             reciter_key = choose_reciter(cfg, args.reciter)
             forced = None
             if args.surah:
                 forced = {"surah": args.surah, "ayah_start": args.ayah_start, "ayah_end": args.ayah_end}
-            items = pick_ayahs(cfg, reciter_key, already, workdir, forced)
+            items = pick_ayahs(cfg, reciter_key, already, workdir, forced, cap)
         reciter_name = RECITERS[reciter_key]["name"]
         surah = items[0]["surah"]
         ref = f"{surah}:{items[0]['ayah']}" + (f"-{items[-1]['ayah']}" if len(items) > 1 else "")

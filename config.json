@@ -39,5 +39,6 @@
   "famous_daily": true,
   "famous_from_hour": 17,
   "famous_max_duration_seconds": 120,
-  "famous_title": "{surah} | {reciter} | Beautiful Quran Recitation #shorts #quran"
+  "famous_title": "{surah} | {reciter} | Beautiful Quran Recitation #shorts #quran",
+  "auto_max_video_seconds": 59
 }
