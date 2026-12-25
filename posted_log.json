@@ -452,6 +452,62 @@
       "video_id": "DIN4U5caLRo",
       "date": "2026-12-25T00:52:15Z",
       "famous": true
+    },
+    {
+      "surah": 1,
+      "ayah": 1,
+      "reciter": "abdul_rahman_al_sudais",
+      "video_id": "RGIS5uXBbXk",
+      "date": "2026-12-25T02:07:16Z",
+      "famous": true
+    },
+    {
+      "surah": 1,
+      "ayah": 2,
+      "reciter": "abdul_rahman_al_sudais",
+      "video_id": "RGIS5uXBbXk",
+      "date": "2026-12-25T02:07:16Z",
+      "famous": true
+    },
+    {
+      "surah": 1,
+      "ayah": 3,
+      "reciter": "abdul_rahman_al_sudais",
+      "video_id": "RGIS5uXBbXk",
+      "date": "2026-12-25T02:07:16Z",
+      "famous": true
+    },
+    {
+      "surah": 1,
+      "ayah": 4,
+      "reciter": "abdul_rahman_al_sudais",
+      "video_id": "RGIS5uXBbXk",
+      "date": "2026-12-25T02:07:16Z",
+      "famous": true
+    },
+    {
+      "surah": 1,
+      "ayah": 5,
+      "reciter": "abdul_rahman_al_sudais",
+      "video_id": "RGIS5uXBbXk",
+      "date": "2026-12-25T02:07:16Z",
+      "famous": true
+    },
+    {
+      "surah": 1,
+      "ayah": 6,
+      "reciter": "abdul_rahman_al_sudais",
+      "video_id": "RGIS5uXBbXk",
+      "date": "2026-12-25T02:07:16Z",
+      "famous": true
+    },
+    {
+      "surah": 1,
+      "ayah": 7,
+      "reciter": "abdul_rahman_al_sudais",
+      "video_id": "RGIS5uXBbXk",
+      "date": "2026-12-25T02:07:16Z",
+      "famous": true
     }
   ],
   "backgrounds": [
@@ -472,7 +528,8 @@
     "pb274403",
     "pb160972",
     "pb369145",
-    "pb369150"
+    "pb369150",
+    "pb310453"
   ],
   "famous_used": [
     [
@@ -504,6 +561,11 @@
       39,
       53,
       "yasser_al_dosari"
+    ],
+    [
+      1,
+      1,
+      "abdul_rahman_al_sudais"
     ]
   ]
 }
