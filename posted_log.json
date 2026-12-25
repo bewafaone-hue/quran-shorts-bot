@@ -522,6 +522,27 @@
       "reciter": "maher_al_muaiqly",
       "video_id": "pT_WHnzNiKw",
       "date": "2026-12-25T14:52:59Z"
+    },
+    {
+      "surah": 64,
+      "ayah": 2,
+      "reciter": "abdul_basit",
+      "video_id": "3X7RhVtpgqQ",
+      "date": "2026-12-25T19:14:46Z"
+    },
+    {
+      "surah": 64,
+      "ayah": 3,
+      "reciter": "abdul_basit",
+      "video_id": "3X7RhVtpgqQ",
+      "date": "2026-12-25T19:14:46Z"
+    },
+    {
+      "surah": 64,
+      "ayah": 4,
+      "reciter": "abdul_basit",
+      "video_id": "3X7RhVtpgqQ",
+      "date": "2026-12-25T19:14:46Z"
     }
   ],
   "backgrounds": [
@@ -544,7 +565,8 @@
     "pb369145",
     "pb369150",
     "pb310453",
-    "pb153821"
+    "pb153821",
+    "pb229272"
   ],
   "famous_used": [
     [
