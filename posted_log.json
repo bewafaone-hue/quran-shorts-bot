@@ -508,6 +508,20 @@
       "video_id": "RGIS5uXBbXk",
       "date": "2026-12-25T02:07:16Z",
       "famous": true
+    },
+    {
+      "surah": 59,
+      "ayah": 4,
+      "reciter": "maher_al_muaiqly",
+      "video_id": "pT_WHnzNiKw",
+      "date": "2026-12-25T14:52:59Z"
+    },
+    {
+      "surah": 59,
+      "ayah": 5,
+      "reciter": "maher_al_muaiqly",
+      "video_id": "pT_WHnzNiKw",
+      "date": "2026-12-25T14:52:59Z"
     }
   ],
   "backgrounds": [
@@ -529,7 +543,8 @@
     "pb160972",
     "pb369145",
     "pb369150",
-    "pb310453"
+    "pb310453",
+    "pb153821"
   ],
   "famous_used": [
     [
