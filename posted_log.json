@@ -436,6 +436,22 @@
       "video_id": "S--5RA4Cg7I",
       "date": "2026-12-24T23:10:32Z",
       "famous": true
+    },
+    {
+      "surah": 39,
+      "ayah": 53,
+      "reciter": "yasser_al_dosari",
+      "video_id": "DIN4U5caLRo",
+      "date": "2026-12-25T00:52:15Z",
+      "famous": true
+    },
+    {
+      "surah": 39,
+      "ayah": 54,
+      "reciter": "yasser_al_dosari",
+      "video_id": "DIN4U5caLRo",
+      "date": "2026-12-25T00:52:15Z",
+      "famous": true
     }
   ],
   "backgrounds": [
@@ -455,7 +471,8 @@
     "pb372041",
     "pb274403",
     "pb160972",
-    "pb369145"
+    "pb369145",
+    "pb369150"
   ],
   "famous_used": [
     [
@@ -482,6 +499,11 @@
       32,
       15,
       "muhammad_al_luhaidan"
+    ],
+    [
+      39,
+      53,
+      "yasser_al_dosari"
     ]
   ]
 }
