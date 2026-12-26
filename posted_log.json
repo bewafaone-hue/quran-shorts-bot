@@ -583,6 +583,34 @@
       "video_id": "eK5XviQAtS0",
       "date": "2026-12-26T02:00:44Z",
       "famous": true
+    },
+    {
+      "surah": 104,
+      "ayah": 3,
+      "reciter": "abdul_basit",
+      "video_id": "QbhWAznIxUY",
+      "date": "2026-12-26T14:43:48Z"
+    },
+    {
+      "surah": 104,
+      "ayah": 4,
+      "reciter": "abdul_basit",
+      "video_id": "QbhWAznIxUY",
+      "date": "2026-12-26T14:43:48Z"
+    },
+    {
+      "surah": 104,
+      "ayah": 5,
+      "reciter": "abdul_basit",
+      "video_id": "QbhWAznIxUY",
+      "date": "2026-12-26T14:43:48Z"
+    },
+    {
+      "surah": 104,
+      "ayah": 6,
+      "reciter": "abdul_basit",
+      "video_id": "QbhWAznIxUY",
+      "date": "2026-12-26T14:43:48Z"
     }
   ],
   "backgrounds": [
@@ -607,7 +635,8 @@
     "pb310453",
     "pb153821",
     "pb229272",
-    "pb369155"
+    "pb369155",
+    "pb126924"
   ],
   "famous_used": [
     [
